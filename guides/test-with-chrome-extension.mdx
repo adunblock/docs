@@ -1,14 +1,9 @@
 ---
 title: "Test With Chrome Extension"
-description: "Test your AdUnblock implementation using our Chrome extension"
+description: "See AdUnblock recover the ads on your site, under your own ad blocker, before you install the tag"
 ---
 
-Test your AdUnblock integration using our Chrome extension before deploying to production.
-
-<Info>
-  **Where to find your verification code**: Your verification code is your
-  **Account ID**, shown at the top of your AdUnblock dashboard.
-</Info>
+The AdUnblock DevTool extension shows you AdUnblock recovering the ads on your own site, under your own ad blocker. You can test a site before its tag is installed, or after.
 
 <Note>
   This testing step is optional and primarily valuable for larger publisher
@@ -20,53 +15,73 @@ Test your AdUnblock integration using our Chrome extension before deploying to p
 <Steps>
   <Step title="Prerequisites">
     Before testing, ensure you have the following setup:
-    
-    - Register your site in the AdUnblock dashboard
-    - Install an ad blocker extension (like AdBlock or AdBlock Plus) in Chrome
-    - Verify the ad blocker is enabled for your test site
+
+    - Chrome 138 or later
+    - An AdUnblock account. Your site doesn't need to be in it yet: the extension takes you to add it.
+    - An ad blocker extension (like AdBlock or Adblock Plus) installed in Chrome
+    - The ad blocker enabled for your site
     - This setup is necessary to confirm AdUnblock works correctly by showing ads despite the ad blocker
   </Step>
 
   <Step title="Install Chrome Extension">
-    Install the AdUnblock Devtool Chrome extension to test your integration:
-    
-    - Visit [**AdUnblock Devtool**](https://chromewebstore.google.com/detail/adunblock-devtool/gnlaoijjmmehcmccdkmbbcmmlpegcpmi) in the Chrome Web Store
+    - Visit [**AdUnblock DevTool**](https://chromewebstore.google.com/detail/adunblock-devtool/gnlaoijjmmehcmccdkmbbcmmlpegcpmi) in the Chrome Web Store
     - Click **Add to Chrome** to install the extension
+    - Pin it to your toolbar, so its icon is easy to reach
+  </Step>
+
+  <Step title="Allow User Scripts">
+    A test runs the AdUnblock script on your page, the same script you'd install on your site. Chrome asks you to allow that once for the extension.
+
+    - Open your website in Chrome and click the **AdUnblock DevTool** icon
+    - The extension shows **One step first**. Click **Open extension settings**
+    - Turn on **Allow User Scripts**
+    - Go back to your site's tab and click the icon again
+
+    The script runs only on a page where you click **Test ad recovery**.
+  </Step>
+
+  <Step title="Connect Your Account">
+    - Click **Connect your AdUnblock account**. Your dashboard opens in a new tab.
+    - Sign in if you need to.
+    - If your site isn't in your account yet, the dashboard opens **Add Site** with it filled in. Add it.
+
+    The dashboard tab then closes, your site comes back, and the test starts. You type nothing: the dashboard gives the extension your account and the current AdUnblock script.
+
+    <Tip>
+      Testing someone else's site, or a site in an account you can't sign in to? Click **Enter an account ID instead** and type the account's 8-digit ID.
+    </Tip>
   </Step>
 
   <Step title="Test Your Website">
-    Use the extension to test the AdUnblock script on your website:
-    
-    - Navigate to your website in Chrome
-    - Click the **AdUnblock Devtool** extension icon in your browser toolbar
-    - Enter your **Verification Code**: `YOUR_ACCOUNT_ID`
-    - Enter the **Script URL**: `LATEST_SCRIPT_URL` (fetch the latest URL from: `https://public.adunblocker.com/api/vendor_scripts`)
-    - Click **Apply to Current Tab**
-    - The page will automatically reload with the AdUnblock script injected
-    
-    <Warning>
-      Your verification code is domain-specific, so you can only test on your own registered website. This extension is for testing purposes only before implementing a permanent integration.
-    </Warning>
+    The extension reloads your page with AdUnblock on. To test again later, open your site, click the icon, then **Test ad recovery**.
+
+    It reports three checks:
+
+    - **Recovery is on for this site**, or **Testing before your tag is installed** if the tag isn't on your site yet
+    - **Adblocker found**
+    - How many ads are showing, for example **3 ads showing**
+
+    The count also shows on the extension's icon. Only your browser sees the test: your visitors get nothing until the tag is installed. Test page views use your account's impressions.
   </Step>
 
   <Step title="Verify Integration">
     After the page reloads with the AdUnblock script, verify the following:
-    
+
     ✅ **Website Functions Normally**: Your site should work without any issues
-    
+
     ✅ **Ads Are Visible**: Ads should display even with an ad blocker installed
-    
-    If both conditions are met, your integration is successful! You can now proceed with implementing a permanent solution using one of our integration guides.
+
+    If both conditions are met, AdUnblock works on your site. If the tag isn't installed yet, click **Install the tag**, or follow one of the integration guides below.
   </Step>
 </Steps>
 
-## Verification Code
+## If the test doesn't pass
 
-Your verification code (shown as `YOUR_VERIFICATION_CODE` in the examples above) is your Account ID, shown at the top of your dashboard and the same for every site on your account. AdUnblock uses it to verify your integration.
-
-## Script URL
-
-The script URL changes when we move our host to stay ahead of ad blockers. Your integration reads the current one on your server: see [Fetch Config](/api-reference/fetch-config).
+- **No adblocker found**: your ad blocker is off for this site, or none is installed. Turn it on for the site and test again.
+- **No ads showing yet**: some ads only load as you scroll. Scroll down the page, then click **Count ads again**.
+- **One step first** every time: **Allow User Scripts** is off for the extension. It is off again after you reinstall the extension.
+- **The script's address may have changed**: click **Refresh from dashboard**. Your dashboard sends the current script and the test starts again.
+- **Ad recovery is switched off**: switch the site on in **Manage Sites**, then test again.
 
 ## Need Help?
 
