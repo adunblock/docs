@@ -31,22 +31,24 @@ Ad blockers add rules against our script hosts, so we move them, often. Read the
     <?php
     // Ad Unblock: prints our tag with the current script URL. It asks us at most
     // once every 5 minutes; if we don't answer, it keeps the last URL for a day.
-    $adu_host = preg_replace('/[^a-z0-9.-]/', '', strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]));
+    $adu_host = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : '';
+    $adu_host = preg_replace(array('/:.*/', '/[^a-z0-9.-]/'), '', $adu_host);
     $adu_file = __DIR__ . '/adunblock-' . $adu_host . '.txt';
-    [$adu_at, $adu_src] = array_pad(explode(' ', (string) @file_get_contents($adu_file), 2), 2, '');
+    list($adu_at, $adu_src) = array_pad(explode(' ', (string) @file_get_contents($adu_file), 2), 2, '');
     if (time() - (int) @filemtime($adu_file) > 300) {
         @touch($adu_file);
-        $adu_ctx = stream_context_create(['http' => ['timeout' => 3]]);
+        $adu_ctx = stream_context_create(array('http' => array('timeout' => 3)));
         $adu_list = json_decode((string) @file_get_contents('https://public.adunblocker.com/api/vendor_scripts?domain=' . urlencode($adu_host), false, $adu_ctx), true);
         if (!empty($adu_list[0])) {
-            [$adu_at, $adu_src] = [time(), $adu_list[0]];
+            $adu_at = time();
+            $adu_src = $adu_list[0];
             @file_put_contents($adu_file, "$adu_at $adu_src");
         } else {
             error_log('Ad Unblock: script lookup failed');
         }
     }
     if ($adu_src !== '' && time() - (int) $adu_at < 86400) { ?>
-    <script data-cfasync="false" nowprocket src="<?= htmlspecialchars($adu_src, ENT_QUOTES) ?>" async data-code="YOUR_VERIFICATION_CODE"></script>
+    <script data-cfasync="false" nowprocket src="<?php echo htmlspecialchars($adu_src, ENT_QUOTES); ?>" async data-code="YOUR_VERIFICATION_CODE"></script>
     <?php } ?>
     ```
 
