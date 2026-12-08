@@ -62,22 +62,11 @@ Test your AdUnblock integration using our Chrome extension before deploying to p
 
 ## Verification Code
 
-Your unique verification code (shown as `YOUR_VERIFICATION_CODE` in the examples above) is required for AdUnblock to verify your integration. This code is specific to your registered domain.
+Your verification code (shown as `YOUR_VERIFICATION_CODE` in the examples above) is your Account ID, shown at the top of your dashboard and the same for every site on your account. AdUnblock uses it to verify your integration.
 
-## Available Script Sources
+## Script URL
 
-We provide multiple CDN endpoints to enhance reliability. If the primary script source is blocked by an ad blocker, you can use alternative sources.
-
-<Tip>
-  **View System Status**: Check our status page to see all available endpoints
-  and their current status.
-</Tip>
-
-You can also fetch the latest list of valid script sources programmatically from our configuration API:
-
-```
-https://public.adunblocker.com/api/vendor_scripts
-```
+The script URL changes when we move our host to stay ahead of ad blockers. Your integration reads the current one on your server: see [Fetch Config](/api-reference/fetch-config).
 
 ## Need Help?
 
@@ -86,8 +75,8 @@ If you're experiencing any issues with the integration, please contact our suppo
 ## Next Steps
 
 <CardGroup cols={2}>
-  <Card title="JavaScript Integration" icon="js" href="/guides/html-javascript">
-    Implement AdUnblock with vanilla JavaScript
+  <Card title="Plain HTML & others" icon="code" href="/guides/html-javascript">
+    Plain HTML pages, or any server stack
   </Card>
   <Card title="WordPress Integration" icon="wordpress" href="/guides/wordpress">
     Use our WordPress plugin for easy setup

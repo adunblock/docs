@@ -91,36 +91,47 @@ Print the tag from your server, in `<head>` and before your ad code, with the fi
 <script data-cfasync="false" nowprocket src="FIRST_URL_FROM_THE_RESPONSE" async data-code="YOUR_ACCOUNT_ID"></script>
 ```
 
-Four rules, whatever your stack:
+Five rules, whatever your stack:
 
 1. **Cache the URL for about 5 minutes.** The lookup sits on your page view path.
-2. **Cache a failure too**, for about 30 seconds, and use a short timeout (about 3 seconds), so an outage can't slow every page view.
-3. **Never hardcode a fallback URL.** A host we have moved away from recovers nothing, and nothing on your page would say so. Render no tag and log it instead.
-4. **Don't fetch it from the browser.** Ad blockers act in the browser, and a client-side lookup runs too late to help your ads.
+2. **Ask again after about 5 minutes even when a lookup fails**, with a short timeout (about 3 seconds), so an outage can't slow every page view.
+3. **When we don't answer, keep the last URL we gave you, for up to a day.** A failed lookup is an outage, not a move: the last URL almost always still works. After a day without an answer, render no tag and log it.
+4. **Never hardcode a fallback URL.** A host we have moved away from recovers nothing, and nothing on your page would say so.
+5. **Don't fetch it from the browser.** Ad blockers act in the browser, and a client-side lookup runs too late to help your ads.
 
 ```javascript
-// Node.js: revalidate with the ETag you kept (cache it with what you already run)
-let cached = { etag: null, scripts: [], at: 0 };
+// Node.js: one entry per host, revalidated with the ETag you kept
+const cache = new Map();
 
 async function currentScript(host) {
-  if (Date.now() - cached.at < 5 * 60 * 1000) return cached.scripts[0];
-  const response = await fetch(
-    `https://public.adunblocker.com/api/vendor_scripts?domain=${encodeURIComponent(host)}`,
-    {
-      headers: cached.etag ? { "If-None-Match": cached.etag } : {},
-      signal: AbortSignal.timeout(3000),
+  const entry = cache.get(host) ?? { scripts: [], etag: null, okAt: 0, triedAt: 0 };
+  cache.set(host, entry);
+  if (Date.now() - entry.triedAt > 5 * 60 * 1000) {
+    entry.triedAt = Date.now();
+    try {
+      const response = await fetch(
+        `https://public.adunblocker.com/api/vendor_scripts?domain=${encodeURIComponent(host)}`,
+        {
+          headers: entry.etag ? { "If-None-Match": entry.etag } : {},
+          signal: AbortSignal.timeout(3000),
+        }
+      );
+      if (response.status === 200) {
+        entry.scripts = await response.json();
+        entry.etag = response.headers.get("ETag");
+      }
+      if (response.status === 200 || response.status === 304) entry.okAt = Date.now();
+      else console.error(`AdUnblock: script lookup answered ${response.status}`);
+    } catch (error) {
+      console.error("AdUnblock: script lookup failed", error);
     }
-  );
-  if (response.status !== 304) {
-    cached.scripts = await response.json();
-    cached.etag = response.headers.get("ETag");
   }
-  cached.at = Date.now();
-  return cached.scripts[0];
+  // The last answer, for up to a day when we don't answer; then no tag.
+  return Date.now() - entry.okAt < 24 * 60 * 60 * 1000 ? entry.scripts[0] : undefined;
 }
 ```
 
-For a multi-site install, keep one cache entry per host.
+In PHP, the block in [Plain PHP](/guides/php#plain-php) follows the same rules.
 
 ## Valid Script Sources (Deprecated)
 
