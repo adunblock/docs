@@ -1,83 +1,122 @@
 ---
 title: "WordPress"
-description: "Easy WordPress plugin installation"
+description: "Install the Ad Unblock plugin and connect your account. There is no code to paste."
 ---
 
-## WordPress Plugin Installation
+The official plugin is **Ad Unblock**, on WordPress.org: [wordpress.org/plugins/ad-unblock](https://wordpress.org/plugins/ad-unblock/). It adds the AdUnblock tag to your pages for you. Your ad codes, ad placements and theme stay as they are, and your visitors see no message or popup.
 
-The official AdUnblock plugin is available in the WordPress repository at [https://wordpress.org/plugins/ad-unblock/](https://wordpress.org/plugins/ad-unblock/).
+You need WordPress 5.0 or later, PHP 7.0 or later, and a free AdUnblock account, which you can create along the way.
+
+## Install the plugin
 
 <Steps>
-  <Step title="Download Plugin">
-    Download the AdUnblock WordPress plugin from the WordPress repository or
-    your dashboard.
+  <Step title="Install and activate">
+    1. In your WordPress admin, go to **Plugins > Add New Plugin**.
+    2. Search for "Ad Unblock". To be sure it's ours, compare it with the [official plugin page](https://wordpress.org/plugins/ad-unblock/).
+    3. Click **Install Now**, then **Activate**.
   </Step>
-  <Step title="Install Plugin">
-    Upload and activate the plugin through your WordPress admin panel.
+  <Step title="Connect your account">
+    1. Go to **Settings > Ad Unblock** and click **Connect your Ad Unblock account**.
+    2. Log in or create a free account, then confirm your site.
+
+    You are sent back to the plugin with your Account ID saved and your site added to your account.
   </Step>
-  <Step title="Configure Settings">
-    Enter your verification code and customize the detection behavior.
+  <Step title="Take care of your page cache">
+    If your site uses a page cache, go to **Page Cache** on the same settings page, tick **Clear cached pages when the script moves**, and click **Save Changes**.
+
+    The plugin clears your saved pages once, a few minutes after you save, so the tag reaches all of them. After that it clears them again whenever the script moves to a new address. See [Page cache](#page-cache) for the caches it can clear.
   </Step>
-  <Step title="Test Implementation">
-    Use our testing tools to verify everything works correctly.
+  <Step title="Check that it works">
+    The top of the settings page says **Verified** once AdUnblock has found the tag on your site. If it doesn't yet, clear your page cache and click **Check verification**.
+
+    To see your ads recovered under your own ad blocker, [test your site with our Chrome extension](/guides/test-with-chrome-extension).
   </Step>
 </Steps>
 
-## Method 1: WordPress Admin Installation
+<Tip>
+  Already have an Account ID? Click **Enter an Account ID instead**, paste the 8-digit ID from your AdUnblock dashboard and save. Then add your site in the dashboard yourself.
+</Tip>
 
-### Install from WordPress Repository
+### Install from a ZIP file
 
-1. Go to **Plugins > Add New** in your WordPress admin
-2. Search for "Ad Unblock" or visit the [official plugin page](https://wordpress.org/plugins/ad-unblock/)
-3. Click **Install Now** and then **Activate**
+If your admin can't search WordPress.org, download the plugin from its [official page](https://wordpress.org/plugins/ad-unblock/). Then go to **Plugins > Add New Plugin > Upload Plugin**, choose the ZIP file, install and activate it, and carry on from step 2.
 
-### Manual Installation
+## Settings
 
-1. Download the plugin ZIP file from your AdUnblock dashboard
-2. Go to **Plugins > Add New > Upload Plugin**
-3. Choose the ZIP file and click **Install Now**
-4. Click **Activate Plugin**
+Everything is under **Settings > Ad Unblock**. Most sites only need the steps above.
 
-## Plugin Configuration
+| Setting | What it does |
+| --- | --- |
+| **Enable On Pages** | The script runs on all pages by default. Untick **Enable on all pages** to choose them by URL pattern, category or tag. |
+| **Page Cache** | Clears your saved pages when the script moves to a new address. Off until you turn it on, and we recommend turning it on. |
+| **Script Optimizers** | Keeps optimizers from delaying or copying the script. On by default. |
+| **Visitor Consent** | Loads the script only after the visitor accepts in your consent tool. Off by default. |
+| **Advanced** | **Site Domain** and **API Endpoint**. Leave them as they are unless our support team asks you to change them. |
 
-After installing the plugin, configure it through **Settings > AdUnblock**:
+## Page cache
 
-### Basic Settings
+The plugin adds the tag to each page as WordPress builds it. A page saved before that goes out without the tag, and ads aren't recovered on it. The script also moves to a new address from time to time, and saved pages keep the old one.
 
-- **Verification Code**: Your AdUnblock verification code (from your dashboard)
-- **Enable AdUnblock**: Toggle to enable/disable
-- **Page Rules**: Choose where to show AdUnblock (all pages, specific URL patterns, categories, or tags)
+With **Clear cached pages when the script moves** ticked, the plugin takes care of both. It lists the caches it found on your site, and you can untick any you want left alone. It can clear:
 
-### Message Settings
+- **Cache plugins:** WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, WP-Optimize, Hummingbird, Breeze, Cache Enabler, Comet Cache, Jetpack Boost, NitroPack, Super Page Cache, Nginx Helper and Proxy Cache Purge
+- **Hosting caches:** SiteGround, WP Engine, Kinsta, Pantheon and Bluehost
+- **Cloudflare**, when you use its plugin with APO
 
-- **Message Type**: Overlay, banner, or redirect
-- **Message Theme**: Light, dark, or custom
-- **Custom Title**: Override default title
-- **Custom Message**: Override default message text
-- **Button Text**: Customize the action button text
+A few of these clear more than your site's pages. The setting marks them **Clears more than pages** and says what else goes.
 
-### Advanced Options
+Clear your cache by hand when:
 
-- **Exclude Pages**: Specific pages to exclude
-- **User Roles**: Which user roles to show messages to
-- **Mobile Settings**: Mobile-specific configuration
-- **Cache Compatibility**: Settings for caching plugins
+- your cache isn't in the list, or you leave the setting off
+- you change which pages the script runs on, or the **Script Optimizers** or **Visitor Consent** setting
 
-## After Installing: Clear Your Caches
+<Note>
+  A CDN rule that saves whole pages on its own, such as Cloudflare's "Cache Everything", can't be cleared by the plugin. Keep its HTML lifetime short.
+</Note>
 
-The plugin adds the tag to pages WordPress builds from now on. HTML already cached by WP Rocket, LiteSpeed, W3 Total Cache, your host or your CDN still goes out without it, and verification fails on those pages. Clear every layer you run, page cache and CDN both.
+To check a page yourself, open it in a private window, view the page source and search for `ad-unblock-verification`. Use a private window because most caches skip logged-in users.
 
-## Page Optimizers
+## Page optimizers
 
-The plugin prints the tag with `data-cfasync="false"` and `nowprocket`, ahead of `src`. They keep Cloudflare Rocket Loader and WP Rocket's *Delay JavaScript Execution* from deferring or rewriting it: AdUnblock has to run before your ad code, and either one would load it after your ad requests are already out. Keep the plugin updated and this part looks after itself.
+AdUnblock has to run before your ad code, so its tag must not be delayed, combined or copied. While **Script Optimizers** is ticked, the plugin takes care of this for Cloudflare Rocket Loader, WP Rocket, LiteSpeed Cache, Autoptimize, Breeze, Jetpack Boost, NitroPack, SiteGround Speed Optimizer, Hummingbird and W3 Total Cache. Your other scripts aren't touched.
 
-No attribute reaches the rest. If you run any of these, add the script URL to its JavaScript exclusion list, covering minify/combine, defer and delay:
+**Perfmatters and FlyingPress** aren't covered. Exclude the script in their JavaScript settings.
+
+If you added the tag without the plugin, add the script URL to your optimizer's JavaScript exclusion list, for minify, combine, defer and delay:
 
 | Optimizer | Where to exclude the script |
 | --- | --- |
 | WP Rocket *Load JavaScript deferred* | **File Optimization**, its *Excluded JavaScript Files* list |
 | LiteSpeed Cache | **Page Optimization**, its JS exclude lists (optimize, defer and delay) |
 | Autoptimize | **JS, CSS & HTML**, *Exclude scripts from Autoptimize* |
-| W3 Total Cache, Perfmatters, SG Optimizer | Their JavaScript exclusion settings |
+| W3 Total Cache, Perfmatters, FlyingPress, SiteGround Speed Optimizer | Their JavaScript exclusion settings |
 
-Take the URL from the AdUnblock `<script>` tag in your page source (it starts with `data-cfasync="false" nowprocket src=`).
+Take the URL from the AdUnblock `<script>` tag in your page source. It changes when the script moves, so update the exclusion if ads stop being recovered.
+
+## Visitor consent
+
+If the script should wait for the visitor's answer, go to **Visitor Consent** and tick **Load the script only after the visitor accepts**. Then save and clear your page cache.
+
+- While your consent tool is asking, the visitor's browser loads nothing from AdUnblock.
+- The script loads when the visitor accepts, and doesn't load if they decline. Ads aren't recovered for visitors who decline or don't answer.
+- Your consent tool has to support the IAB TCF, with that option turned on.
+- Where the tool says no consent is needed, or no such tool is running on the page, the script loads as usual.
+
+## If your site isn't verified
+
+- **Clear your page cache** and click **Check verification** again. This is the usual reason.
+- **You entered the Account ID yourself:** make sure your site is added to that account in your AdUnblock dashboard.
+- **WordPress is in a subdirectory**, or **Enable On Pages** leaves your home page out: AdUnblock looks for the tag on your home page. Add your site in the dashboard with the address of a page that has the tag.
+- **Your site is on localhost or a private address:** AdUnblock can't reach it, so it can't be verified. You can still enter an Account ID to try the plugin there.
+
+## Uninstall
+
+Deactivate and delete the plugin. That removes the tag from your pages and the plugin's settings from your WordPress database. Clear your page cache afterwards, so saved pages lose the tag too.
+
+<Card
+  title="Contact Support"
+  icon="headset"
+  href="https://ad-unblock.com/contact"
+>
+  Stuck on a step? Our team is happy to help.
+</Card>
