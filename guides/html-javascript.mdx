@@ -37,8 +37,15 @@ Ad blockers add rules against our script hosts, so we move them, often. Read the
     list($adu_at, $adu_src) = array_pad(explode(' ', (string) @file_get_contents($adu_file), 2), 2, '');
     if (time() - (int) @filemtime($adu_file) > 300) {
         @touch($adu_file);
+        $adu_url = 'https://public.adunblocker.com/api/vendor_scripts?domain=' . urlencode($adu_host);
         $adu_ctx = stream_context_create(array('http' => array('timeout' => 3)));
-        $adu_list = json_decode((string) @file_get_contents('https://public.adunblocker.com/api/vendor_scripts?domain=' . urlencode($adu_host), false, $adu_ctx), true);
+        $adu_json = @file_get_contents($adu_url, false, $adu_ctx);
+        if ($adu_json === false && function_exists('curl_exec')) { // allow_url_fopen is off on many hosts
+            $adu_ch = curl_init($adu_url);
+            curl_setopt_array($adu_ch, array(CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 3));
+            $adu_json = curl_exec($adu_ch);
+        }
+        $adu_list = json_decode((string) $adu_json, true);
         if (!empty($adu_list[0])) {
             $adu_at = time();
             $adu_src = $adu_list[0];
