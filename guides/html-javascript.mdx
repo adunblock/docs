@@ -40,7 +40,8 @@ Ad blockers add rules against our script hosts, so we move them, often. Read the
         $adu_url = 'https://public.adunblocker.com/api/vendor_scripts?domain=' . urlencode($adu_host);
         $adu_ctx = stream_context_create(array('http' => array('timeout' => 3)));
         $adu_json = @file_get_contents($adu_url, false, $adu_ctx);
-        if ($adu_json === false && function_exists('curl_exec')) { // allow_url_fopen is off on many hosts
+        // Many hosts have allow_url_fopen off: ask through cURL there.
+        if ($adu_json === false && function_exists('curl_init') && function_exists('curl_exec')) {
             $adu_ch = curl_init($adu_url);
             curl_setopt_array($adu_ch, array(CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 3));
             $adu_json = curl_exec($adu_ch);
