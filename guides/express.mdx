@@ -11,6 +11,13 @@ A powerful Express middleware for server-side script loading and injection. Load
 npm install @adunblock/server-tag-express
 ```
 
+<Note>
+  This guide is for version 1.2.0 and later. To update an older install, run
+  `npm install @adunblock/server-tag-express@latest`. Since 1.2.0, a page that
+  prints no tag itself gets one automatically (see
+  [Auto Injection](#2-auto-injection)).
+</Note>
+
 <Warning>
   Every rendered `<script>` tag **must** include a `data-code` attribute set
   to your Account ID (verification code). AdUnblock uses this value to verify
@@ -65,20 +72,11 @@ Cloudflare Rocket Loader and WP Rocket's Delay JavaScript Execution off the tag.
 
 ### Apps that use `require`
 
-The package loads with `import` only. In a CommonJS app, keep your `require` calls and load this one package with `import()`:
+In a CommonJS app, only the first lines change:
 
 ```javascript
 const express = require("express");
-const app = express();
-
-const serverTag = import("@adunblock/server-tag-express").then(
-  ({ serverTagMiddleware }) =>
-    serverTagMiddleware({
-      remoteUrl: "https://public.adunblocker.com/api/vendor_scripts",
-      scriptAttributes: { "data-code": "YOUR_ACCOUNT_ID" },
-    })
-);
-app.use(async (req, res, next) => (await serverTag)(req, res, next));
+const { serverTagMiddleware } = require("@adunblock/server-tag-express");
 ```
 
 ### Your site's domain
@@ -125,14 +123,14 @@ Your remote URL should return JSON in this format:
 
 ### 1. Template Integration (Recommended)
 
-Use with any template engine (EJS, Handlebars, Pug, etc.):
+Use with any template engine (EJS, Handlebars, Pug, etc.). Print the tag above your ad code: AdUnblock has to load before the ads do.
 
 #### EJS Example
 
 ```html
 <head>
-  <title>My App</title>
   <%- serverTagHtml %>
+  <title>My App</title>
 </head>
 ```
 
@@ -140,8 +138,8 @@ Use with any template engine (EJS, Handlebars, Pug, etc.):
 
 ```html
 <head>
-  <title>My App</title>
   {{{serverTagHtml}}}
+  <title>My App</title>
 </head>
 ```
 
@@ -149,24 +147,27 @@ Use with any template engine (EJS, Handlebars, Pug, etc.):
 
 ```pug
 head
-  title My App
   != serverTagHtml
+  title My App
 ```
 
 ### 2. Auto Injection
 
-Automatically inject scripts into HTML responses:
+On by default. The middleware adds the tag to every HTML page sent with `res.send()` or `res.render()`, right after the opening `<head>` tag, so above your ad code:
 
 ```typescript
 app.use(
   serverTagMiddleware({
     remoteUrl: "https://public.adunblocker.com/api/vendor_scripts",
-    injectIntoHtml: true,
-    injectPosition: "</head>", // Where to inject
-    scriptAttributes: { "data-code": "YOUR_ACCOUNT_ID" }, // Script tag attributes
+    scriptAttributes: { "data-code": "YOUR_ACCOUNT_ID" },
   })
 );
 ```
+
+- A page that already has the tag gets no second one, whether it printed `serverTagHtml`, used `injectScripts()` or has a script with the same `data-code`.
+- HTML with neither a `<head>` nor an `<html>` tag is a fragment, not a page, and is left alone.
+- Pages sent another way (`res.sendFile()`, `express.static()`, `res.write()`, a Buffer) are not touched. Print the tag in those yourself.
+- To put the tag somewhere else, set `injectPosition` to a piece of your page's HTML, such as a comment of your own. The tag goes before its first occurrence, and has to stay above your ad code.
 
 ### 3. Manual Injection
 
@@ -179,7 +180,9 @@ app.get("/page", (req, res) => {
   let html = "<html><head></head><body>Content</body></html>";
 
   // Inject scripts manually (fully typed)
-  html = injectScripts(html, res.locals.serverTagScripts || []);
+  html = injectScripts(html, res.locals.serverTagScripts || [], {
+    "data-code": "YOUR_ACCOUNT_ID",
+  });
 
   res.send(html);
 });
@@ -213,7 +216,7 @@ app.get("/custom", (req, res) => {
 | `remoteUrl`        | `string`           | **Required**    | URL to fetch script configuration from  |
 | `cacheInterval`    | `number`           | `300`           | Cache duration in seconds               |
 | `injectIntoHtml`   | `boolean`          | `true`          | Auto-inject scripts into HTML responses |
-| `injectPosition`   | `string`           | `'</head>'`     | Where to inject scripts in HTML         |
+| `injectPosition`   | `string`           | `'<head>'`      | Where to inject scripts in HTML: right after the opening `<head>` tag, or before the first occurrence of any other string |
 | `domain`           | `string`           | `req.hostname`  | Your site's domain, sent as `?domain=`  |
 | `scriptAttributes` | `ScriptAttributes` | `{async: true}` | Attributes added to the tag after `src`. `data-cfasync` and `nowprocket` are on by default; set one to `false` to drop it |
 | `onError`          | `function`         | `undefined`     | Custom error handler function           |
@@ -228,7 +231,6 @@ const config: ServerTagMiddlewareOptions = {
   remoteUrl: "https://public.adunblocker.com/api/vendor_scripts",
   cacheInterval: 600, // 10 minutes
   injectIntoHtml: true,
-  injectPosition: "</head>",
   scriptAttributes: {
     "data-code": "YOUR_ACCOUNT_ID",
   },
@@ -254,6 +256,7 @@ Apply ServerTag to specific routes with different configurations:
 app.use(
   serverTagMiddleware({
     remoteUrl: "https://public.adunblocker.com/api/vendor_scripts",
+    scriptAttributes: { "data-code": "YOUR_ACCOUNT_ID" },
   })
 );
 
@@ -292,9 +295,9 @@ Helper function to manually inject scripts into HTML strings.
 - `html` (string): HTML string to modify
 - `scripts` (string[]): Array of script URLs
 - `attributes` (ScriptAttributes): Script tag attributes
-- `position` (string): Where to inject (default: `'</head>'`)
+- `position` (string): Where to inject (default: `'<head>'`, right after the opening tag)
 
-**Returns:** Modified HTML string
+**Returns:** Modified HTML string, or the same one when it already has the tag or has no such place
 
 ### Type Definitions
 
