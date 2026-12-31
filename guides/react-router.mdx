@@ -24,6 +24,21 @@ This package is designed specifically for:
 npm install @adunblock/server-tag-react-router
 ```
 
+Then add the package to `ssr.noExternal` in your Vite config:
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  ssr: { noExternal: ["@adunblock/server-tag-react-router"] },
+  // ... your plugins and other settings
+});
+```
+
+<Warning>
+  Version 1.2.0 needs this setting. Without it, the server stops with
+  `Cannot find module '…/dist/esm/ServerTag'`.
+</Warning>
+
 <Warning>
   Every rendered `<script>` tag **must** include a `data-code` attribute set
   to your Account ID (verification code). AdUnblock uses this value to verify
@@ -136,6 +151,11 @@ hydrateRoot(
 
 For React Router applications using a framework with SSR (e.g., Vite's SSR plugin), `ServerTag` offers a powerful and seamless way to manage both global and per-route scripts.
 
+<Note>
+  On React Router 8, use [the setup below](#react-router-8) instead.
+  `<ServerTag />` 1.2.0 prints no tag there.
+</Note>
+
 Simply place the `<ServerTag />` component once in your root layout. It will automatically detect and render scripts loaded from **any active route's loader**, from the root down to the deepest child.
 
 #### Example: Hybrid Approach
@@ -203,6 +223,56 @@ export default function DashboardPage() {
   return <div>Dashboard Content</div>;
 }
 ```
+
+### React Router 8
+
+React Router 8 renamed the field `<ServerTag />` reads its scripts from, so version 1.2.0 prints nothing. Keep `serverTagLoader` in your root loader, and print the tag yourself from its data. This works on React Router 7 too.
+
+```tsx
+// app/root.tsx
+import { serverTagLoader } from "@adunblock/server-tag-react-router";
+import { Links, Meta, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
+
+export async function loader({ request }: { request: Request }) {
+  return await serverTagLoader({
+    remoteUrl: "https://public.adunblocker.com/api/vendor_scripts",
+    request,
+  });
+}
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  const src = useRouteLoaderData<typeof loader>("root")?.js?.[0];
+
+  return (
+    <html lang="en">
+      <head>
+        {src && (
+          <script
+            data-cfasync="false"
+            {...{ nowprocket: "" }}
+            src={src}
+            async
+            data-code="YOUR_ACCOUNT_ID"
+          />
+        )}
+        <meta charSet="utf-8" />
+        <Meta />
+        <Links />
+        {/* ... your ad code and other head elements */}
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+// ... keep the rest of the file, such as your default export
+```
+
+If your root loader already returns data, spread the result into it: `return { ...scripts, user }`.
 
 ## The Tag It Prints
 
@@ -300,7 +370,8 @@ export async function loader({ params, request }) {
     }),
     fetch("/api/data").then((r) => r.json()),
   ]);
-  return { scripts, data };
+  // Spread it: <ServerTag /> looks for the scripts at the top level
+  return { ...scripts, data };
 }
 ```
 
@@ -327,7 +398,7 @@ interface ServerTagLoaderArgs {
 }
 
 interface ServerTagLoaderData {
-  scripts: string[];
+  js: string[];
 }
 ```
 

@@ -131,6 +131,8 @@ async function currentScript(host) {
 }
 ```
 
+If the lookup answers `403`, send a `User-Agent` header of your own: the default one of a few libraries, such as Python's `urllib` and Perl's LWP, is refused.
+
 In PHP, the block in [Plain PHP](/guides/php#plain-php) follows the same rules.
 
 ## Valid Script Sources (Deprecated)
