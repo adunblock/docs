@@ -3,3 +3,4 @@ alwaysApply: true
 ---
 - When making updates, follow general style of Mintlify docs
 - When adding or removing any docs, please update @docs.json and @index.mdx at same time
+- The setup prompt at the top of @index.mdx is also what the copy button in ad-unblock.com's header copies, from a copy of its own. Keep the two the same, and update both when a guide's address, a package name or an install rule changes.

@@ -5,6 +5,69 @@ description: "Everything you need to know about implementing and optimizing AdUn
 
 Get started with AdUnblock and begin recovering your ad revenue today.
 
+## Set up with an AI tool
+
+Copy this prompt into Claude, ChatGPT, Gemini, Cursor or any other AI tool. It finds the right guide for your site, installs the tag and checks that it works. A tool that can open your project's files makes the changes for you; a chat walks you through them.
+
+Have your **Account ID** ready: it's the 8-digit number at the top of your [dashboard](https://ad-unblock.com/dashboard).
+
+```text Setup prompt wrap expandable
+Help me install AdUnblock on my website, from start to finish.
+
+AdUnblock (https://ad-unblock.com) recovers ad revenue for publishers. One script tag in the <head> of my pages lets my own ads load for visitors who use an ad blocker. I own or manage this site. My ad code, ad units and ads.txt stay as they are.
+
+HOW TO WORK
+- If you can open my project's files, make the changes yourself. Keep them small, and show me what you changed. Ask me before you commit, deploy or change anything on a live site.
+- If you can't, guide me one step at a time: the exact code, the exact file or menu, then wait for my answer.
+- Open the guide for my platform before you write any code, and follow it over what you remember. All guides: https://docs.ad-unblock.com/llms.txt. If you can't open links, ask me to paste the guide.
+
+STEP 1. FIND OUT
+Look in my files first, then ask me only for what is missing:
+- My Account ID: 8 digits, at the top of my dashboard, https://ad-unblock.com/dashboard. If I have no account, I can create a free one at https://ad-unblock.com/signup. Never guess the ID, and never leave a placeholder in finished code.
+- My site's domain.
+- What the site runs on.
+Also ask me to add the site in the dashboard (Add Site) if I haven't. That works before the tag is live.
+
+STEP 2. CHECK FOR AN EXISTING INSTALL
+Search for "adunblock", "vendor_scripts", "server-tag" and "data-code". If AdUnblock is already there, fix that install. Don't add a second tag.
+
+STEP 3. INSTALL
+Pick the first line that fits:
+- WordPress: the official plugin "Ad Unblock", no code. https://docs.ad-unblock.com/guides/wordpress.md
+- Next.js with the App Router: @adunblock/server-tag-nextjs. https://docs.ad-unblock.com/guides/nextjs.md
+- React Router with server rendering: @adunblock/server-tag-react-router. https://docs.ad-unblock.com/guides/react-router.md
+- Express: @adunblock/server-tag-express. https://docs.ad-unblock.com/guides/express.md
+- Laravel, Symfony or plain PHP: https://docs.ad-unblock.com/guides/php.md
+- Django: adunblock-server-tag-django. https://docs.ad-unblock.com/guides/python.md
+- Plain .html pages on a host that can run PHP: https://docs.ad-unblock.com/guides/html-javascript.md
+- Anything else that can run code when a page is requested, in any language, including an edge function or worker in front of static pages: write the lookup yourself. https://docs.ad-unblock.com/api-reference/fetch-config.md
+- No server code at all (Blogger, Wix and similar): tell me so. I can paste the tag from my dashboard, but it stops recovering ads when the script moves, so I must also turn on "Script tag rotation notification" in the dashboard under Settings > Communication Preferences, and paste the new tag when the email comes.
+
+Whatever the platform, the HTML my server sends must have exactly one AdUnblock tag, in <head>, above my ad code:
+<script data-cfasync="false" nowprocket src="SCRIPT_URL" async data-code="MY_ACCOUNT_ID"></script>
+- Keep data-cfasync="false" and nowprocket before src. Don't defer, lazy-load or bundle the tag, and don't load it through a tag manager.
+- SCRIPT_URL changes often, so never write it into my code, not even as a fallback. My server reads it from https://public.adunblocker.com/api/vendor_scripts?domain=MY_DOMAIN, which answers with a JSON array of URLs: use the first. MY_DOMAIN is the host my visitors see.
+- Never look it up from the browser. Ad blockers act there.
+- The plugin and the packages do this lookup and its caching. If you write it yourself: send a User-Agent header of your own (some libraries' default one gets a 403), cache the URL for 5 minutes per domain, time out after 3 seconds, wait 5 minutes after a failed lookup too, keep the last URL for up to a day while lookups fail, then print no tag and log it.
+
+STEP 4. CLEAR THE WAY
+- Page cache or CDN that stores HTML: saved pages have no tag, or an old script URL. Have it cleared after the deploy, and keep its HTML lifetime to a few minutes.
+- Anything that defers, combines or delays JavaScript: exclude the AdUnblock script. https://docs.ad-unblock.com/guides/html-javascript.md
+- Content-Security-Policy: if my site sends one, don't loosen it. Tell me what it would block, and have me ask AdUnblock support.
+
+STEP 5. CHECK IT
+- Before the deploy: render a page and show me the tag in its HTML.
+- After the deploy: fetch a live page's HTML, not the page in a browser. It must have one tag, above my ad code, with my Account ID, and its src must be a URL the lookup gives for my domain.
+- My dashboard marks the site verified by itself once it finds the tag. A site on localhost can't be verified.
+- To see my ads come back under an ad blocker, I can use the AdUnblock Chrome extension: https://docs.ad-unblock.com/guides/test-with-chrome-extension.md
+
+Don't say it works until you have seen the tag in the page's HTML. Finish with a short summary: what you changed, what is left for me to do, and how to undo it. If we get stuck, I can write to support@ad-unblock.com with my Account ID and a page address.
+
+Start with step 1.
+```
+
+## Set it up yourself
+
 <CardGroup cols={2}>
   <Card title="Getting Started" icon="rocket" href="/get-started">
     Start recovering your lost ad revenue in a few simple steps with
