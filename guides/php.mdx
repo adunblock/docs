@@ -199,7 +199,6 @@ server_tag(
 - **Blade Helper Function**: Easy-to-use function for templates
 - **Built-in Caching**: Automatic caching with configurable TTL
 - **Auto-discovery**: Automatic service provider registration
-- **Error Handling**: Graceful fallback to empty arrays
 - **Security**: XSS protection with proper HTML escaping
 
 ### Laravel Requirements
@@ -307,7 +306,6 @@ In Twig the named arguments are `remoteUrl`, `cacheInterval`, `renderScript`,
 - **Twig Integration**: Easy-to-use Twig function for templates
 - **HTTP Client**: Uses Symfony's HTTP client for reliable requests
 - **Caching**: Built-in caching support with configurable TTL
-- **Error Handling**: Graceful error handling with fallback to empty arrays
 - **Security**: XSS protection with proper HTML escaping
 - **Bundle Structure**: Proper Symfony bundle with dependency injection
 
@@ -323,7 +321,7 @@ All PHP packages provide:
 
 - ✅ **Remote Script Fetching**: Fetch JavaScript files from external URLs
 - ✅ **Caching Support**: Built-in caching with configurable TTL
-- ✅ **Error Handling**: Graceful fallback when remote URLs are unavailable
+- ✅ **Error Handling**: If the lookup is slow or fails, a page view waits about 3 seconds at most, then no page asks again for 5 minutes, and the last script URL stays in use for up to a day. After a day without an answer, no tag is printed
 - ✅ **Security**: XSS protection with proper HTML escaping
 - ✅ **Custom Rendering**: Support for custom script tag rendering
 
@@ -337,6 +335,5 @@ All PHP packages provide:
 ## Performance Tips
 
 1. **Use Caching**: Configure appropriate cache intervals for your use case
-2. **Error Handling**: Implement proper fallbacks for failed requests
-3. **CDN Usage**: Use CDN URLs for better performance
-4. **Cache Warming**: Pre-warm caches during deployment
+2. **CDN Usage**: Use CDN URLs for better performance
+3. **Cache Warming**: Pre-warm caches during deployment

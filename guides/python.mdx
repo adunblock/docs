@@ -252,23 +252,6 @@ class MyView(TemplateView):
 
 ## Configuration Options
 
-The Django package supports several configuration options:
-
-### Settings Configuration
-
-You can configure default settings in your `settings.py`:
-
-```python
-# Optional: Configure default cache timeout
-SERVER_TAG_DEFAULT_TIMEOUT = 300  # 5 minutes
-
-# Optional: Configure default HTTP timeout
-SERVER_TAG_HTTP_TIMEOUT = 10  # 10 seconds
-
-# Optional: Configure retry attempts
-SERVER_TAG_RETRY_ATTEMPTS = 3
-```
-
 ### Template Tag Parameters
 
 The `server_tag` template tag accepts these parameters:
@@ -283,7 +266,7 @@ The `server_tag` template tag accepts these parameters:
 
 ## Error Handling
 
-The Django package includes robust error handling:
+If the lookup is slow or fails, a page view waits about 3 seconds at most, then no page asks again for 5 minutes, and the last script URL stays in use for up to a day. After a day without an answer, no tag is printed. Each failed lookup is logged under `server_tag`:
 
 ```python
 # In your Django settings, you can configure logging
@@ -318,7 +301,7 @@ LOGGING = {
 
 1. **Use Redis**: Configure Redis caching for production environments
 2. **Cache Warming**: Pre-warm caches during deployment
-3. **Error Monitoring**: Monitor failed requests and adjust retry logic
+3. **Error Monitoring**: Watch the `server_tag` log for failed lookups
 4. **CDN Usage**: Use CDN URLs for better performance
 
 ## Requirements

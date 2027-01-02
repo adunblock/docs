@@ -134,6 +134,8 @@ export default function MyPage() {
 | `scriptAttributes` | `ScriptAttributes`  | `undefined` | Attributes added to the tag after `src`. **Must include `data-code: YOUR_ACCOUNT_ID`.** `data-cfasync`, `nowprocket` and `async` are on by default; set one to `false` to drop it |
 | `renderScript`     | `function`          | `undefined` | Custom script rendering function                                                                   |
 
+If the lookup is slow or fails, a page view waits about 3 seconds at most, then no page asks again for 5 minutes, and the last script URL stays in use for up to a day. After a day without an answer, no tag is printed.
+
 ### Types
 
 ```typescript
